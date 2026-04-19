@@ -297,16 +297,8 @@ fn active_filters_summary<'a>(
         .push(Text::new(format!("{} ({}):", active_filters_translation(language), filter_count)));
 
     let mut filter_tags = Row::new().spacing(5).wrap().vertical_spacing(5);
-    for (key, display) in active_filters {
-        let tag = Container::new(
-            Row::new()
-                .align_y(Alignment::Center)
-                .spacing(5)
-                .push(Text::new(display).size(FONT_SIZE_FOOTER))
-                .push(button_clear_filter_tag(key, search_params.clone())),
-        )
-        .padding(Padding::new(3.0).left(8).right(3))
-        .class(ContainerType::Badge);
+    for (key, value) in active_filters {
+        let tag = build_filter_tag(&key, &value, search_params.clone(), language);
         filter_tags = filter_tags.push(tag);
     }
     summary_row = summary_row.push(filter_tags);
@@ -334,26 +326,67 @@ fn active_filters_summary<'a>(
         .class(ContainerType::BorderedRound)
 }
 
+fn build_filter_tag<'a>(
+    key: &str,
+    value: &str,
+    search_params: SearchParameters,
+    language: Language,
+) -> Container<'a, Message, StyleType> {
+    let (icon, display_text) = match key {
+        "only_favorites" => (
+            Some(Icon::StarFull.to_text()),
+            "Favorites".to_string(),
+        ),
+        "only_blacklisted" => (
+            Some(Icon::Forbidden.to_text()),
+            "Blacklisted".to_string(),
+        ),
+        _ => {
+            let label = get_filter_label(key);
+            (None, format!("{}: {}", label, value))
+        }
+    };
+
+    let mut tag_content = Row::new().align_y(Alignment::Center).spacing(5);
+    if let Some(i) = icon {
+        tag_content = tag_content.push(i);
+    }
+    tag_content = tag_content
+        .push(Text::new(display_text).size(FONT_SIZE_FOOTER))
+        .push(button_clear_filter_tag(key.to_string(), search_params));
+
+    Container::new(tag_content)
+        .padding(Padding::new(3.0).left(8).right(3))
+        .class(ContainerType::Badge)
+}
+
+fn get_filter_label(key: &str) -> String {
+    match key {
+        "address_src" => "Src IP",
+        "port_src" => "Src Port",
+        "address_dst" => "Dst IP",
+        "port_dst" => "Dst Port",
+        "proto" => "Protocol",
+        "service" => "Service",
+        "country" => "Country",
+        "domain" => "Domain",
+        "as_name" => "ASN",
+        "program" => "Program",
+        _ => key,
+    }
+    .to_string()
+}
+
 fn button_clear_filter_tag<'a>(
     filter_key: String,
     search_params: SearchParameters,
 ) -> Button<'a, Message, StyleType> {
-    button(
-        Text::new("×")
-            .align_y(Alignment::Center)
-            .align_x(Alignment::Center)
-            .size(12)
-            .line_height(LineHeight::Relative(1.0)),
-    )
-    .padding(2)
-    .height(18)
-    .width(18)
-    .on_press(Message::Search(clear_single_filter(filter_key, &search_params)))
+    button_clear_filter(clear_single_filter(&filter_key, &search_params))
 }
 
-fn clear_single_filter(filter_key: String, search_params: &SearchParameters) -> SearchParameters {
+fn clear_single_filter(filter_key: &str, search_params: &SearchParameters) -> SearchParameters {
     let mut result = search_params.clone();
-    match filter_key.as_str() {
+    match filter_key {
         "only_favorites" => result.only_favorites = false,
         "only_blacklisted" => result.only_blacklisted = false,
         "address_src" => result.address_src = String::new(),

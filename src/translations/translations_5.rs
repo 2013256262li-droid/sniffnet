@@ -133,3 +133,29 @@ pub fn clear_all_filters_translation(language: Language) -> &'static str {
         _ => "Clear all",
     }
 }
+
+pub fn favorites_short_translation(language: Language) -> &'static str {
+    match language {
+        Language::EN => "Favorites",
+        Language::IT => "Preferiti",
+        Language::ZH => "收藏",
+        Language::ZH_TW => "我的最愛",
+        Language::TR => "Favoriler",
+        Language::JA => "お気に入り",
+        Language::RO => "Favorite",
+        _ => "Favorites",
+    }
+}
+
+pub fn blacklisted_short_translation(language: Language) -> &'static str {
+    match language {
+        Language::EN => "Blacklisted",
+        Language::IT => "In blacklist",
+        Language::ZH => "黑名单",
+        Language::ZH_TW => "黑名單",
+        Language::TR => "Kara liste",
+        Language::JA => "ブラックリスト",
+        Language::RO => "În blacklist",
+        _ => "Blacklisted",
+    }
+}

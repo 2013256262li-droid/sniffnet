@@ -31,13 +31,15 @@ use crate::report::types::report_col::ReportCol;
 use crate::report::types::search_parameters::{FilterInputType, SearchParameters};
 use crate::report::types::sort_type::SortType;
 use crate::translations::translations_2::{
-    country_translation, domain_translation, no_search_results_translation,
-    only_show_favorites_translation, showing_results_translation,
+    country_translation, destination_translation, domain_translation, no_search_results_translation,
+    only_show_favorites_translation, showing_results_translation, source_translation,
 };
+use crate::translations::translations_3::{port_translation, service_translation};
 use crate::translations::translations_5::{
-    active_filters_translation, clear_all_filters_translation, only_show_blacklisted_translation,
-    program_translation,
+    active_filters_translation, blacklisted_short_translation, clear_all_filters_translation,
+    favorites_short_translation, only_show_blacklisted_translation, program_translation,
 };
+use crate::translations::translations::{address_translation, protocol_translation};
 use crate::utils::types::icon::Icon;
 use crate::{Language, RunningPage, Sniffer, StyleType};
 
@@ -335,14 +337,14 @@ fn build_filter_tag<'a>(
     let (icon, display_text) = match key {
         "only_favorites" => (
             Some(Icon::StarFull.to_text()),
-            "Favorites".to_string(),
+            favorites_short_translation(language).to_string(),
         ),
         "only_blacklisted" => (
             Some(Icon::Forbidden.to_text()),
-            "Blacklisted".to_string(),
+            blacklisted_short_translation(language).to_string(),
         ),
         _ => {
-            let label = get_filter_label(key);
+            let label = get_filter_label(key, language);
             (None, format!("{}: {}", label, value))
         }
     };
@@ -360,21 +362,20 @@ fn build_filter_tag<'a>(
         .class(ContainerType::Badge)
 }
 
-fn get_filter_label(key: &str) -> String {
+fn get_filter_label(key: &str, language: Language) -> String {
     match key {
-        "address_src" => "Src IP",
-        "port_src" => "Src Port",
-        "address_dst" => "Dst IP",
-        "port_dst" => "Dst Port",
-        "proto" => "Protocol",
-        "service" => "Service",
-        "country" => "Country",
-        "domain" => "Domain",
-        "as_name" => "ASN",
-        "program" => "Program",
-        _ => key,
+        "address_src" => format!("{} {}", source_translation(language), address_translation(language)),
+        "port_src" => format!("{} {}", source_translation(language), port_translation(language)),
+        "address_dst" => format!("{} {}", destination_translation(language), address_translation(language)),
+        "port_dst" => format!("{} {}", destination_translation(language), port_translation(language)),
+        "proto" => protocol_translation(language).to_string(),
+        "service" => service_translation(language).to_string(),
+        "country" => country_translation(language).to_string(),
+        "domain" => domain_translation(language).to_string(),
+        "as_name" => "ASN".to_string(),
+        "program" => program_translation(language).to_string(),
+        _ => key.to_string(),
     }
-    .to_string()
 }
 
 fn button_clear_filter_tag<'a>(

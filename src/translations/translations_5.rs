@@ -149,13 +149,13 @@ pub fn favorites_short_translation(language: Language) -> &'static str {
 
 pub fn blacklisted_short_translation(language: Language) -> &'static str {
     match language {
-        Language::EN => "Blacklisted",
-        Language::IT => "In blacklist",
+        Language::EN => "Blacklist",
+        Language::IT => "Blacklist",
         Language::ZH => "黑名单",
         Language::ZH_TW => "黑名單",
         Language::TR => "Kara liste",
         Language::JA => "ブラックリスト",
-        Language::RO => "În blacklist",
-        _ => "Blacklisted",
+        Language::RO => "Blacklist",
+        _ => "Blacklist",
     }
 }

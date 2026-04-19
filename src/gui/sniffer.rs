@@ -1070,9 +1070,11 @@ impl Sniffer {
         self.settings_page = None;
         self.running_page = None;
         self.unread_notifications = 0;
-        self.search = SearchParameters::default();
+        // 保留筛选条件，但重置页码到第一页
+        // self.search = SearchParameters::default(); // 不再清空筛选条件
         self.page_number = 1;
         self.thumbnail = false;
+        // combobox数据会在新数据到来时自动更新
         self.combobox_data_states = ComboboxDataStates::default();
         self.frozen = false;
         self.freeze_tx = None;

@@ -107,3 +107,29 @@ pub fn no_favorites_saved_translation(language: Language) -> &'static str {
         _ => "No favorites saved yet",
     }
 }
+
+pub fn active_filters_translation(language: Language) -> &'static str {
+    match language {
+        Language::EN => "Active filters",
+        Language::IT => "Filtri attivi",
+        Language::ZH => "已生效筛选",
+        Language::ZH_TW => "已生效篩選",
+        Language::TR => "Aktif filtreler",
+        Language::JA => "アクティブフィルター",
+        Language::RO => "Filtre active",
+        _ => "Active filters",
+    }
+}
+
+pub fn clear_all_filters_translation(language: Language) -> &'static str {
+    match language {
+        Language::EN => "Clear all",
+        Language::IT => "Cancella tutti",
+        Language::ZH => "清空筛选",
+        Language::ZH_TW => "清空篩選",
+        Language::TR => "Tümünü temizle",
+        Language::JA => "すべてクリア",
+        Language::RO => "Șterge toate",
+        _ => "Clear all",
+    }
+}

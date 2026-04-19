@@ -34,7 +34,10 @@ use crate::translations::translations_2::{
     country_translation, domain_translation, no_search_results_translation,
     only_show_favorites_translation, showing_results_translation,
 };
-use crate::translations::translations_5::{only_show_blacklisted_translation, program_translation};
+use crate::translations::translations_5::{
+    active_filters_translation, clear_all_filters_translation, only_show_blacklisted_translation,
+    program_translation,
+};
 use crate::utils::types::icon::Icon;
 use crate::{Language, RunningPage, Sniffer, StyleType};
 
@@ -69,6 +72,10 @@ pub fn inspect_page(sniffer: &Sniffer) -> Container<'_, Message, StyleType> {
         .push(Space::new().height(4))
         .push(RuleType::Standard.horizontal(5))
         .push(report);
+
+    if sniffer.search.is_some_filter_active() {
+        body = body.push(active_filters_summary(&sniffer.search, language));
+    }
 
     body = body
         .push(additional_filters_row(
@@ -274,6 +281,94 @@ fn row_report_entry<'a>(
         );
     }
     ret_val
+}
+
+fn active_filters_summary<'a>(
+    search_params: &'a SearchParameters,
+    language: Language,
+) -> Container<'a, Message, StyleType> {
+    let active_filters = search_params.get_active_filters();
+    let filter_count = search_params.active_filters_count();
+
+    let mut summary_row = Row::new()
+        .align_y(Alignment::Center)
+        .spacing(10)
+        .push(Icon::Funnel.to_text())
+        .push(Text::new(format!("{} ({}):", active_filters_translation(language), filter_count)));
+
+    let mut filter_tags = Row::new().spacing(5).wrap().vertical_spacing(5);
+    for (key, display) in active_filters {
+        let tag = Container::new(
+            Row::new()
+                .align_y(Alignment::Center)
+                .spacing(5)
+                .push(Text::new(display).size(FONT_SIZE_FOOTER))
+                .push(button_clear_filter_tag(key, search_params.clone())),
+        )
+        .padding(Padding::new(3.0).left(8).right(3))
+        .class(ContainerType::Badge);
+        filter_tags = filter_tags.push(tag);
+    }
+    summary_row = summary_row.push(filter_tags);
+
+    let clear_all_button = Button::new(
+        Row::new()
+            .align_y(Alignment::Center)
+            .spacing(5)
+            .push(Icon::FunnelX.to_text())
+            .push(Text::new(clear_all_filters_translation(language))),
+    )
+    .on_press(Message::Search(SearchParameters::default()))
+    .class(ButtonType::Bordered);
+
+    let content = Row::new()
+        .align_y(Alignment::Center)
+        .spacing(20)
+        .push(summary_row)
+        .push(Space::new().width(Length::Fill))
+        .push(clear_all_button);
+
+    Container::new(content)
+        .padding(10)
+        .width(Length::Fill)
+        .class(ContainerType::BorderedRound)
+}
+
+fn button_clear_filter_tag<'a>(
+    filter_key: String,
+    search_params: SearchParameters,
+) -> Button<'a, Message, StyleType> {
+    button(
+        Text::new("×")
+            .align_y(Alignment::Center)
+            .align_x(Alignment::Center)
+            .size(12)
+            .line_height(LineHeight::Relative(1.0)),
+    )
+    .padding(2)
+    .height(18)
+    .width(18)
+    .on_press(Message::Search(clear_single_filter(filter_key, &search_params)))
+}
+
+fn clear_single_filter(filter_key: String, search_params: &SearchParameters) -> SearchParameters {
+    let mut result = search_params.clone();
+    match filter_key.as_str() {
+        "only_favorites" => result.only_favorites = false,
+        "only_blacklisted" => result.only_blacklisted = false,
+        "address_src" => result.address_src = String::new(),
+        "port_src" => result.port_src = String::new(),
+        "address_dst" => result.address_dst = String::new(),
+        "port_dst" => result.port_dst = String::new(),
+        "proto" => result.proto = String::new(),
+        "service" => result.service = String::new(),
+        "country" => result.country = String::new(),
+        "domain" => result.domain = String::new(),
+        "as_name" => result.as_name = String::new(),
+        "program" => result.program = String::new(),
+        _ => {}
+    }
+    result
 }
 
 #[allow(clippy::too_many_lines)]

@@ -74,6 +74,58 @@ impl SearchParameters {
             || !self.domain.is_empty()
     }
 
+    pub fn is_some_filter_active(&self) -> bool {
+        self.only_favorites
+            || self.only_blacklisted
+            || !self.address_src.is_empty()
+            || !self.port_src.is_empty()
+            || !self.address_dst.is_empty()
+            || !self.port_dst.is_empty()
+            || !self.proto.is_empty()
+            || !self.service.is_empty()
+            || !self.country.is_empty()
+            || !self.domain.is_empty()
+            || !self.as_name.is_empty()
+            || !self.program.is_empty()
+    }
+
+    pub fn get_active_filters(&self) -> Vec<(String, String)> {
+        let mut filters = Vec::new();
+
+        if self.only_favorites {
+            filters.push(("only_favorites".to_string(), "★ Favorites".to_string()));
+        }
+        if self.only_blacklisted {
+            filters.push(("only_blacklisted".to_string(), "⊘ Blacklisted".to_string()));
+        }
+
+        for filter_type in FilterInputType::ALL {
+            let value = filter_type.current_value(self).trim();
+            if !value.is_empty() {
+                let label = filter_type.label();
+                filters.push((filter_type.key(), format!("{}: {}", label, value)));
+            }
+        }
+
+        filters
+    }
+
+    pub fn active_filters_count(&self) -> usize {
+        let mut count = 0;
+        if self.only_favorites {
+            count += 1;
+        }
+        if self.only_blacklisted {
+            count += 1;
+        }
+        for filter_type in FilterInputType::ALL {
+            if !filter_type.current_value(self).trim().is_empty() {
+                count += 1;
+            }
+        }
+        count
+    }
+
     pub fn new_host_search(host: &Host) -> Self {
         Self {
             domain: host.domain.clone(),
@@ -129,6 +181,36 @@ impl FilterInputType {
         Self::AsName,
         Self::Program,
     ];
+
+    pub fn key(self) -> String {
+        match self {
+            FilterInputType::AddressSrc => "address_src".to_string(),
+            FilterInputType::PortSrc => "port_src".to_string(),
+            FilterInputType::AddressDst => "address_dst".to_string(),
+            FilterInputType::PortDst => "port_dst".to_string(),
+            FilterInputType::Proto => "proto".to_string(),
+            FilterInputType::Service => "service".to_string(),
+            FilterInputType::Country => "country".to_string(),
+            FilterInputType::Domain => "domain".to_string(),
+            FilterInputType::AsName => "as_name".to_string(),
+            FilterInputType::Program => "program".to_string(),
+        }
+    }
+
+    pub fn label(self) -> String {
+        match self {
+            FilterInputType::AddressSrc => "Src IP".to_string(),
+            FilterInputType::PortSrc => "Src Port".to_string(),
+            FilterInputType::AddressDst => "Dst IP".to_string(),
+            FilterInputType::PortDst => "Dst Port".to_string(),
+            FilterInputType::Proto => "Protocol".to_string(),
+            FilterInputType::Service => "Service".to_string(),
+            FilterInputType::Country => "Country".to_string(),
+            FilterInputType::Domain => "Domain".to_string(),
+            FilterInputType::AsName => "ASN".to_string(),
+            FilterInputType::Program => "Program".to_string(),
+        }
+    }
 
     pub fn matches_entry(
         self,

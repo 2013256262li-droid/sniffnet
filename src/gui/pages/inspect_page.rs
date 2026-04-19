@@ -364,10 +364,10 @@ fn build_filter_tag<'a>(
 
 fn get_filter_label(key: &str, language: Language) -> String {
     match key {
-        "address_src" => format!("{} {}", source_translation(language), address_translation(language)),
-        "port_src" => format!("{} {}", source_translation(language), port_translation(language)),
-        "address_dst" => format!("{} {}", destination_translation(language), address_translation(language)),
-        "port_dst" => format!("{} {}", destination_translation(language), port_translation(language)),
+        "address_src" => format_source_dest(language, source_translation(language), address_translation(language)),
+        "port_src" => format_source_dest(language, source_translation(language), port_translation(language)),
+        "address_dst" => format_source_dest(language, destination_translation(language), address_translation(language)),
+        "port_dst" => format_source_dest(language, destination_translation(language), port_translation(language)),
         "proto" => protocol_translation(language).to_string(),
         "service" => service_translation(language).to_string(),
         "country" => country_translation(language).to_string(),
@@ -375,6 +375,13 @@ fn get_filter_label(key: &str, language: Language) -> String {
         "as_name" => "ASN".to_string(),
         "program" => program_translation(language).to_string(),
         _ => key.to_string(),
+    }
+}
+
+fn format_source_dest(language: Language, prefix: &str, suffix: &str) -> String {
+    match language {
+        Language::ZH | Language::ZH_TW | Language::JA => format!("{}{}", prefix, suffix),
+        _ => format!("{} {}", prefix, suffix),
     }
 }
 

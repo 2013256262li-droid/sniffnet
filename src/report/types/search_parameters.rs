@@ -93,17 +93,16 @@ impl SearchParameters {
         let mut filters = Vec::new();
 
         if self.only_favorites {
-            filters.push(("only_favorites".to_string(), "★ Favorites".to_string()));
+            filters.push(("only_favorites".to_string(), String::new()));
         }
         if self.only_blacklisted {
-            filters.push(("only_blacklisted".to_string(), "⊘ Blacklisted".to_string()));
+            filters.push(("only_blacklisted".to_string(), String::new()));
         }
 
         for filter_type in FilterInputType::ALL {
             let value = filter_type.current_value(self).trim();
             if !value.is_empty() {
-                let label = filter_type.label();
-                filters.push((filter_type.key(), format!("{}: {}", label, value)));
+                filters.push((filter_type.key(), value.to_string()));
             }
         }
 
